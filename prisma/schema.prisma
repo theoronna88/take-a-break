@@ -1,0 +1,122 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  nome          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  Empresa       Empresa[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Empresa {
+  id              Int           @id @default(autoincrement())
+  nome            String
+  cnpj            String        @unique
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  dataCriacao     DateTime      @default(now())
+  dataModificacao DateTime      @updatedAt
+  funcionarios    Funcionario[]
+}
+
+model Funcionario {
+  id                    Int                 @id @default(autoincrement())
+  empresaId             Int
+  empresa               Empresa             @relation(fields: [empresaId], references: [id])
+  nome                  String
+  cpf                   String              @unique
+  dataAdmissao          DateTime
+  dataUltimaFerias      DateTime?
+  diasFeriasDisponiveis Int                 @default(30)
+  saldoDiasFerias       Int                 @default(0)
+  periodosAquisitivos   PeriodoAquisitivo[]
+  solicitacoesFerias    SolicitacaoFerias[]
+  FeriasPendente        FeriasPendente[]
+}
+
+model PeriodoAquisitivo {
+  id              Int         @id @default(autoincrement())
+  funcionarioId   Int
+  funcionario     Funcionario @relation(fields: [funcionarioId], references: [id])
+  dataInicio      DateTime
+  dataFim         DateTime?
+  diasTotais      Int
+  diasUsados      Int
+  diasDisponiveis Int
+  status          String // Aberto, Fechado, Pendente
+}
+
+model SolicitacaoFerias {
+  id            Int         @id @default(autoincrement())
+  funcionarioId Int
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id])
+  dataInicio    DateTime
+  dataFim       DateTime
+  diasFerias    Int
+  status        String // Aprovado, Pendente, Negado
+}
+
+model FeriasPendente {
+  id            Int         @id @default(autoincrement())
+  funcionarioId Int
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id])
+  diasPendentes Int
+  vencimento    DateTime
+}
