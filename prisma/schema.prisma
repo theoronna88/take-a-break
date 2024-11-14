@@ -15,7 +15,7 @@ datasource db {
 
 model User {
   id            String    @id @default(cuid())
-  nome          String?
+  name          String?
   email         String    @unique
   emailVerified DateTime?
   image         String?
@@ -67,7 +67,7 @@ model VerificationToken {
 
 model Empresa {
   id              Int           @id @default(autoincrement())
-  nome            String
+  name            String
   cnpj            String        @unique
   userId          String
   user            User          @relation(fields: [userId], references: [id])
@@ -80,7 +80,7 @@ model Funcionario {
   id                    Int                 @id @default(autoincrement())
   empresaId             Int
   empresa               Empresa             @relation(fields: [empresaId], references: [id])
-  nome                  String
+  name                  String
   cpf                   String              @unique
   dataAdmissao          DateTime
   dataUltimaFerias      DateTime?
