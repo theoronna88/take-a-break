@@ -3,5 +3,10 @@
   "rules": {
     "no-unused-vars": "warn",
     "@typescript-eslint/no-unused-vars": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["app/_lib/prisma.ts"]
+    }
+  ]
 }
