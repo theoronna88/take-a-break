@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import CadastroEmpresa from "./empresa/form/page";
+import CadastroEmpresa from "./empresa/form/page"
 
 const Cadastro = () => {
   return (
@@ -11,7 +11,7 @@ const Cadastro = () => {
         <CadastroEmpresa />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Cadastro;
+export default Cadastro
