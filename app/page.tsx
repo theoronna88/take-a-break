@@ -1,6 +1,4 @@
-"use client"
-
-import CadastroEmpresa from "./empresa/form/page"
+import EmpresaForm from "./_components/EmpresaForm"
 
 const Cadastro = () => {
   return (
@@ -8,7 +6,7 @@ const Cadastro = () => {
       <h1>Home</h1>
 
       <div>
-        <CadastroEmpresa />
+        <EmpresaForm />
       </div>
     </div>
   )

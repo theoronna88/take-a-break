@@ -1,8 +1,4 @@
-"use client"
-
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import { Button } from "./ui/button"
 import {
   Form,
   FormControl,
@@ -10,9 +6,11 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../../_components/ui/form"
-import { Input } from "../../_components/ui/input"
-import { Button } from "../../_components/ui/button"
+} from "./ui/form"
+import { Input } from "./ui/input"
+import { z } from "zod"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -34,7 +32,7 @@ interface EmpresaFormProps {
   }
 }
 
-const CadastroEmpresa: React.FC<EmpresaFormProps> = ({ empresa }) => {
+const EmpresaForm: React.FC<EmpresaFormProps> = ({ empresa }) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: empresa
@@ -71,47 +69,40 @@ const CadastroEmpresa: React.FC<EmpresaFormProps> = ({ empresa }) => {
       alert("Erro ao salvar empresa")
     }
   }
-
   return (
-    <div>
-      <h1>Cadastro da Empresa</h1>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nome</FormLabel>
+              <FormControl>
+                <Input placeholder="Nome" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="cnpj"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>CNPJ</FormLabel>
+              <FormControl>
+                <Input placeholder="CNPJ" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-      <div>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nome</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Nome" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="cnpj"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>CNPJ</FormLabel>
-                  <FormControl>
-                    <Input placeholder="CNPJ" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <Button type="submit">Salvar</Button>
-          </form>
-        </Form>
-      </div>
-    </div>
+        <Button type="submit">Salvar</Button>
+      </form>
+    </Form>
   )
 }
 
-export default CadastroEmpresa
+export default EmpresaForm
