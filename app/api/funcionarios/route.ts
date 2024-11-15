@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    //TODO: Criar um novo período aquisitivo para o funcionário
+    // Cria um novo período aquisitivo para o funcionário
     const novoAquisitivo = await prisma.periodoAquisitivo.create({
       data: {
         funcionarioId: novoFuncionario.id,
