@@ -1,8 +1,8 @@
-"use client";
+"use client"
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
 import {
   Form,
   FormControl,
@@ -10,9 +10,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../../_components/ui/form";
-import { Input } from "../../_components/ui/input";
-import { Button } from "../../_components/ui/button";
+} from "../../_components/ui/form"
+import { Input } from "../../_components/ui/input"
+import { Button } from "../../_components/ui/button"
 
 const formSchema = z.object({
   id: z.string().optional(),
@@ -23,18 +23,18 @@ const formSchema = z.object({
     message: "CNPJ deve ter 14 caracteres, digite apenas números",
   }),
   userId: z.string().optional(),
-});
+})
 
 interface EmpresaFormProps {
   empresa?: {
-    id: string;
-    name: string;
-    cnpj: string;
-    userId?: string;
-  };
+    id: string
+    name: string
+    cnpj: string
+    userId?: string
+  }
 }
 
-const CadastroEmpresa: React.FC<EmpresaFormProps> = ({ empresa }) => {
+const CadastroEmpresa = ({ empresa }: EmpresaFormProps) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: empresa
@@ -44,11 +44,11 @@ const CadastroEmpresa: React.FC<EmpresaFormProps> = ({ empresa }) => {
           cnpj: empresa.cnpj,
         }
       : { name: "", cnpj: "" },
-  });
+  })
 
   const onSubmit = async (formEmpresa: z.infer<typeof formSchema>) => {
-    formEmpresa.userId = "cm3hbklrv000076okxq18wcjf";
-    console.log(`DEBUG: FORM EMPRESA: ${JSON.stringify(formEmpresa)}`);
+    formEmpresa.userId = "cm3hbklrv000076okxq18wcjf"
+    console.log(`DEBUG: FORM EMPRESA: ${JSON.stringify(formEmpresa)}`)
 
     try {
       const response = await fetch("/api/empresas", {
@@ -56,20 +56,20 @@ const CadastroEmpresa: React.FC<EmpresaFormProps> = ({ empresa }) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formEmpresa), // Corrigido para enviar formEmpresa
-      });
+        body: JSON.stringify(formEmpresa),
+      })
       if (response.ok) {
-        alert("Empresa salva com sucesso");
+        alert("Empresa salva com sucesso")
       } else {
-        alert("Erro ao salvar empresa");
+        alert("Erro ao salvar empresa")
       }
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : "Erro desconhecido";
-      console.error(errorMessage);
-      alert("Erro ao salvar empresa");
+        error instanceof Error ? error.message : "Erro desconhecido"
+      console.error(errorMessage)
+      alert("Erro ao salvar empresa")
     }
-  };
+  }
 
   return (
     <div>
@@ -110,7 +110,7 @@ const CadastroEmpresa: React.FC<EmpresaFormProps> = ({ empresa }) => {
         </Form>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default CadastroEmpresa;
+export default CadastroEmpresa
