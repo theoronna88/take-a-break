@@ -100,7 +100,7 @@ model PeriodoAquisitivo {
   diasTotais      Int
   diasUsados      Int
   diasDisponiveis Int
-  status          String // Aberto, Fechado, Pendente
+  status          String // Aberto, Fechado, Pendente, Vencido
 }
 
 model SolicitacaoFerias {
