@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import { parse } from "date-fns";
+import { parse, addDays, addMonths } from "date-fns";
 
 const prisma = new PrismaClient();
 
@@ -17,18 +17,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const parsedDate = parse(dataAdmissao, "dd/MM/yyyy", new Date());
+    const parsedDataAdmissao = parse(dataAdmissao, "dd/MM/yyyy", new Date());
 
     const novoFuncionario = await prisma.funcionario.create({
       data: {
         name,
         cpf,
-        dataAdmissao: parsedDate,
+        dataAdmissao: parsedDataAdmissao,
         empresa: {
           connect: { id: parseInt(empresaId) },
         },
       },
     });
+
+    //TODO: Criar um novo período aquisitivo para o funcionário
+    const novoAquisitivo = await prisma.periodoAquisitivo.create({
+      data: {
+        funcionarioId: novoFuncionario.id,
+        dataInicio: addDays(addMonths(parsedDataAdmissao, 12), -1),
+        dataFim: addDays(addMonths(parsedDataAdmissao, 24), -2),
+        diasTotais: 30,
+        diasUsados: 0,
+        diasDisponiveis: 30,
+        status: "ativo",
+      },
+    });
+
     return NextResponse.json(novoFuncionario, { status: 201 });
   } catch (error) {
     console.log(error);
