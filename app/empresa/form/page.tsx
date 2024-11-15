@@ -25,16 +25,12 @@ const formSchema = z.object({
   userId: z.string().optional(),
 })
 
-interface EmpresaFormProps {
-  empresa?: {
-    id: string
-    name: string
-    cnpj: string
-    userId?: string
-  }
-}
-
-const CadastroEmpresa = ({ empresa }: EmpresaFormProps) => {
+// A tipagem das props é aplicada diretamente aqui no parâmetro do componente.
+const CadastroEmpresa = ({
+  empresa,
+}: {
+  empresa?: { id: string; name: string; cnpj: string; userId?: string }
+}) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: empresa
