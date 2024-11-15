@@ -33,3 +33,8 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export async function GET() {
+  const empresas = await prisma.empresa.findMany();
+  return NextResponse.json(empresas);
+}
