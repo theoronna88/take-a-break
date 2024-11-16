@@ -96,7 +96,7 @@ model PeriodoAquisitivo {
   funcionarioId   Int
   funcionario     Funcionario @relation(fields: [funcionarioId], references: [id])
   dataInicio      DateTime
-  dataFim         DateTime?
+  dataFim         DateTime
   diasTotais      Int
   diasUsados      Int
   diasDisponiveis Int

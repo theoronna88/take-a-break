@@ -128,7 +128,7 @@ export async function GET(req: NextRequest) {
     }
 
     let totalFuncionariosAtualizados = 0
-    const funcionariosComPeriodosDesatualizados =
+    const funcionariosComPeriodosDesatualizados = Promise.all(
       funcionariosParaAtualizar.filter(async (funcionario: Funcionario) => {
         const { dataAdmissao, periodosAquisitivos } = funcionario
 
@@ -183,7 +183,8 @@ export async function GET(req: NextRequest) {
         }
 
         return periodoDesatualizado
-      })
+      }),
+    )
 
     return NextResponse.json(
       "Total de funcionarios atualizados: " + totalFuncionariosAtualizados,
