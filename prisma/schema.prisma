@@ -88,6 +88,7 @@ model Funcionario {
   saldoDiasFerias       Int                 @default(0)
   periodosAquisitivos   PeriodoAquisitivo[]
   solicitacoesFerias    SolicitacaoFerias[]
+  ferias                Ferias[]
   FeriasPendente        FeriasPendente[]
 }
 
@@ -101,6 +102,7 @@ model PeriodoAquisitivo {
   diasUsados      Int
   diasDisponiveis Int
   status          String // Aberto, Fechado, Pendente, Vencido
+  Ferias          Ferias[]
 }
 
 model SolicitacaoFerias {
@@ -111,6 +113,16 @@ model SolicitacaoFerias {
   dataFim       DateTime
   diasFerias    Int
   status        String // Aprovado, Pendente, Negado
+}
+
+model Ferias {
+  id                  Int               @id @default(autoincrement())
+  funcionarioId       Int
+  funcionario         Funcionario       @relation(fields: [funcionarioId], references: [id])
+  dataInicio          DateTime
+  dataFim             DateTime
+  periodoAquisitivoId Int
+  periodoAquisitivo   PeriodoAquisitivo @relation(fields: [periodoAquisitivoId], references: [id])
 }
 
 model FeriasPendente {
