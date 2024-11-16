@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { PrismaClient } from "@prisma/client"
-import { parse, addDays, addMonths } from "date-fns"
+import { parse, addDays, addMonths, add } from "date-fns"
 
 const prisma = new PrismaClient()
 
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     const totalAnosTrabalhados =
       new Date().getFullYear() - parsedDataAdmissao.getFullYear()
     console.log("Total de anos trabalhados: ", totalAnosTrabalhados)
-    for (let i = 0; i < totalAnosTrabalhados; i++) {
+    for (let i = 0; i <= totalAnosTrabalhados; i++) {
       console.log("Ano: ", i)
       console.log(
         "Data Inicio: ",
@@ -45,15 +45,39 @@ export async function POST(req: NextRequest) {
         "Data Fim: ",
         addDays(addMonths(parsedDataAdmissao, (i + 1) * 12), -2),
       )
+
+      const dataInicio = addDays(addMonths(parsedDataAdmissao, i * 12), -1)
+      const dataFim = addDays(addMonths(parsedDataAdmissao, (i + 1) * 12), -2)
+
+      let status = "Aberto"
+      console.log("Diferença de dias: ")
+      console.log(
+        Math.floor(
+          (dataFim.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24),
+        ),
+      )
+      if (
+        Math.abs(
+          Math.floor(
+            (dataFim.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24),
+          ) / 364,
+        ) > 1
+      ) {
+        status = "Vencido"
+      } else {
+        status = "Aberto"
+      }
+
+      //Arrumar Status do periodo aquisitivo para comparar com a data atual
       await prisma.periodoAquisitivo.create({
         data: {
           funcionarioId: novoFuncionario.id,
-          dataInicio: addDays(addMonths(parsedDataAdmissao, i * 12), -1),
-          dataFim: addDays(addMonths(parsedDataAdmissao, (i + 1) * 12), -2),
+          dataInicio,
+          dataFim,
           diasTotais: 30,
           diasUsados: 0,
           diasDisponiveis: 30,
-          status: "aberto",
+          status,
         },
       })
     }
@@ -74,52 +98,118 @@ export async function GET(req: NextRequest) {
 
   if (filtroPeriodosAquisitivos) {
     const funcionariosParaAtualizar = await prisma.funcionario.findMany({
-      where: {
-        OR: [
-          // Funcionários sem períodos aquisitivos (nunca tiveram um período)
-          { periodosAquisitivos: { none: {} } },
-
-          // Funcionários com pelo menos um período fechado há mais de um ano
-          {
-            periodosAquisitivos: {
-              some: {
-                status: "Fechado",
-                dataFim: {
-                  lte: new Date(
-                    new Date().setFullYear(new Date().getFullYear() - 1),
-                  ), // Data de fechamento há mais de um ano
-                },
-              },
-            },
+      include: {
+        periodosAquisitivos: {
+          orderBy: {
+            dataFim: "desc", // Ordena os períodos aquisitivos do mais recente para o mais antigo
           },
-
-          // Funcionários com somente períodos abertos mas admissão há mais de um ano
-          {
-            periodosAquisitivos: {
-              every: {
-                status: "Aberto",
-              },
-            },
-            dataAdmissao: {
-              lte: new Date(
-                new Date().setFullYear(new Date().getFullYear() - 1),
-              ), // Admissão há mais de um ano
-            },
-          },
-        ],
+        },
       },
     })
-    if (funcionariosParaAtualizar.length > 0) {
-      // TODO: Adicionar Periodo Aquisitivo para os funcionários que precisam
 
-      return NextResponse.json(
-        "Total de funcionários para atualizar: " +
-          funcionariosParaAtualizar.length,
-      )
+    interface Funcionario {
+      id: number
+      name: string
+      cpf: string
+      dataAdmissao: Date
+      empresaId: number
+      periodosAquisitivos: PeriodoAquisitivo[]
     }
-    return NextResponse.json(funcionariosParaAtualizar)
+
+    interface PeriodoAquisitivo {
+      id: number
+      funcionarioId: number
+      dataInicio: Date
+      dataFim: Date
+      diasTotais: number
+      diasUsados: number
+      diasDisponiveis: number
+      status: string
+    }
+
+    let totalFuncionariosAtualizados = 0
+    const funcionariosComPeriodosDesatualizados =
+      funcionariosParaAtualizar.filter(async (funcionario: Funcionario) => {
+        const { dataAdmissao, periodosAquisitivos } = funcionario
+
+        // 1. Calcula o número de anos trabalhados
+        const anosTrabalhados = Math.floor(
+          (Number(new Date()) - Number(new Date(dataAdmissao))) /
+            (1000 * 60 * 60 * 24 * 365), // Diferença em anos
+        )
+        console.log("Anos trabalhados: ", anosTrabalhados)
+
+        // 2. Calcula o período aquisitivo esperado com base nos anos trabalhados
+        const dataInicioEsperada = addDays(
+          addMonths(new Date(dataAdmissao), 12 * anosTrabalhados),
+          -1,
+        )
+        console.log("Data Inicio Esperada: ", dataInicioEsperada)
+
+        const dataFimEsperada = addDays(
+          addMonths(new Date(dataAdmissao), 12 * (anosTrabalhados + 1)),
+          -2,
+        )
+        console.log("Data Fim Esperada: ", dataFimEsperada)
+
+        // 3. Verifica se existe algum período correspondente
+        const ultimoPeriodo = periodosAquisitivos[0] // O mais recente (ordenado pelo `orderBy` acima)
+
+        if (!ultimoPeriodo) {
+          // Caso não existam períodos, precisa criar
+          totalFuncionariosAtualizados++
+          await addPeriodoAquisitivo(
+            funcionario.id,
+            dataInicioEsperada,
+            dataFimEsperada,
+          )
+          return true
+        }
+
+        // 4. Verifica se o último período está desatualizado
+        const periodoDesatualizado =
+          new Date(ultimoPeriodo.dataInicio).getTime() !==
+            dataInicioEsperada.getTime() ||
+          new Date(ultimoPeriodo.dataFim).getTime() !==
+            dataFimEsperada.getTime()
+
+        if (periodoDesatualizado) {
+          totalFuncionariosAtualizados++
+          await addPeriodoAquisitivo(
+            funcionario.id,
+            dataInicioEsperada,
+            dataFimEsperada,
+          )
+        }
+
+        return periodoDesatualizado
+      })
+
+    return NextResponse.json(
+      "Total de funcionarios atualizados: " + totalFuncionariosAtualizados,
+    )
+
+    // return NextResponse.json(funcionariosParaAtualizar)
   }
 
   const funcionarios = await prisma.funcionario.findMany()
   return NextResponse.json(funcionarios)
+}
+
+function addPeriodoAquisitivo(
+  funcionarioId: number,
+  dataInicio: Date,
+  dataFim: Date,
+) {
+  return prisma.periodoAquisitivo.create({
+    data: {
+      funcionarioId,
+      dataInicio,
+      dataFim,
+      diasTotais: 30,
+      diasUsados: 0,
+      diasDisponiveis: 30,
+      status: "Aberto",
+    },
+  })
 }
