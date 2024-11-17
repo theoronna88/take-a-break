@@ -61,10 +61,18 @@ export async function GET(req: NextRequest) {
   const funcionarioId = searchParams.get("funcionarioId")
 
   if (!funcionarioId) {
-    return NextResponse.json(
-      { error: "funcionarioId é obrigatório" },
-      { status: 400 },
-    )
+    const periodoAquisitivos = await prisma.periodoAquisitivo.findMany({
+      where: {
+        OR: [
+          { status: "Aberto" },
+          { status: "Vencido" },
+          { status: "Pendente" },
+        ],
+        dataFim: { lte: new Date(new Date().getFullYear() + "-12-31") },
+      },
+      orderBy: { dataFim: "asc" },
+    })
+    return NextResponse.json(periodoAquisitivos)
   }
 
   const periodoAquisitivos = await prisma.periodoAquisitivo.findMany({
