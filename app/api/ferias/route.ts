@@ -81,3 +81,26 @@ export async function POST(req: NextRequest) {
     )
   }
 }
+
+export async function GET(req: NextRequest) {
+  try {
+    const ferias = await prisma.ferias.findMany({
+      where: {
+        AND: [
+          {
+            dataInicio: { gte: new Date(new Date().getFullYear() + "-01-01") },
+            dataFim: { lte: new Date(new Date().getFullYear() + "-12-31") },
+          },
+        ],
+      },
+      orderBy: { dataInicio: "asc" },
+    })
+    return NextResponse.json(ferias)
+  } catch (error) {
+    console.log(error)
+    return NextResponse.json(
+      { error: (error as Error).message },
+      { status: 500 },
+    )
+  }
+}
