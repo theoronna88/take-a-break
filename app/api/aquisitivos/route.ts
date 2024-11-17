@@ -5,7 +5,6 @@ import { parse } from "date-fns"
 const prisma = new PrismaClient()
 
 export async function POST(req: NextRequest) {
-  console.log("DEBUG: req", req)
   try {
     const body = await req.json()
     const {

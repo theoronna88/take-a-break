@@ -5,12 +5,6 @@ import { parseISO } from "date-fns"
 const prisma = new PrismaClient()
 
 export async function POST(req: NextRequest) {
-  console.log("DEBUG: POST /api/ferias")
-
-  // TODO: Primeiro pegar os dados salvos no banco de dados do periodo aquisitivo,
-  // depois verificar se o saldo de férias é suficiente para a quantidade de dias
-  // de férias solicitados.
-
   try {
     const body = await req.json()
     const { funcionarioId, dataInicio, dataFim, periodoAquisitivoId } = body
@@ -57,15 +51,6 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    console.log(dataFim)
-    console.log(dataInicio)
-    // Converta dataInicio e dataFim para objetos Date
-
-    console.log(diasUsados)
-
-    // TODO: Após a criação de férias é necessário ainda atualizar o periodo aquisitivo
-    // para que ele não possa ser utilizado novamente e para que o saldo de férias seja
-    // atualizado.
     await prisma.periodoAquisitivo.update({
       where: { id: parseInt(periodoAquisitivoId) },
       data: {
