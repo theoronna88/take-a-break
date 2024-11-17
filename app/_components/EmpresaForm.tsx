@@ -56,7 +56,7 @@ const EmpresaForm: React.FC<EmpresaFormProps> = ({ empresa }) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formEmpresa), // Corrigido para enviar formEmpresa
+        body: JSON.stringify(formEmpresa),
       })
       if (response.ok) {
         alert("Empresa salva com sucesso")

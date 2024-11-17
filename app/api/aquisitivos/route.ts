@@ -1,13 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import { parse } from "date-fns";
+import { NextRequest, NextResponse } from "next/server"
+import { PrismaClient } from "@prisma/client"
+import { parse } from "date-fns"
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient()
 
 export async function POST(req: NextRequest) {
-  console.log("DEBUG: req", req);
+  console.log("DEBUG: req", req)
   try {
-    const body = await req.json();
+    const body = await req.json()
     const {
       funcionarioId,
       dataInicio,
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
       diasUsados,
       diasDisponiveis,
       status,
-    } = body;
+    } = body
 
     if (
       !funcionarioId ||
@@ -29,12 +29,12 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Campos obrigatórios faltando" },
-        { status: 400 }
-      );
+        { status: 400 },
+      )
     }
 
-    const parsedDataInicio = parse(dataInicio, "dd/MM/yyyy", new Date());
-    const parsedDataFim = parse(dataInicio, "dd/MM/yyyy", new Date());
+    const parsedDataInicio = parse(dataInicio, "dd/MM/yyyy", new Date())
+    const parsedDataFim = parse(dataInicio, "dd/MM/yyyy", new Date())
 
     const novoAquisitivo = await prisma.periodoAquisitivo.create({
       data: {
@@ -46,33 +46,34 @@ export async function POST(req: NextRequest) {
         diasDisponiveis,
         status,
       },
-    });
-    return NextResponse.json(novoAquisitivo, { status: 201 });
+    })
+    return NextResponse.json(novoAquisitivo, { status: 201 })
   } catch (error) {
-    console.log(error);
+    console.log(error)
     return NextResponse.json(
       { error: (error as Error).message },
-      { status: 500 }
-    );
+      { status: 500 },
+    )
   }
 }
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const funcionarioId = searchParams.get("funcionarioId");
+  const { searchParams } = new URL(req.url)
+  const funcionarioId = searchParams.get("funcionarioId")
 
   if (!funcionarioId) {
     return NextResponse.json(
       { error: "funcionarioId é obrigatório" },
-      { status: 400 }
-    );
+      { status: 400 },
+    )
   }
 
   const periodoAquisitivos = await prisma.periodoAquisitivo.findMany({
     where: {
       funcionarioId: parseInt(funcionarioId),
+      OR: [{ status: "Aberto" }, { status: "Vencido" }, { status: "Pendente" }],
     },
-  });
+  })
 
-  return NextResponse.json(periodoAquisitivos);
+  return NextResponse.json(periodoAquisitivos)
 }
