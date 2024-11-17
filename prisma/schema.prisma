@@ -123,6 +123,8 @@ model Ferias {
   dataFim             DateTime
   periodoAquisitivoId Int
   periodoAquisitivo   PeriodoAquisitivo @relation(fields: [periodoAquisitivoId], references: [id])
+  observacao          String?
+  vendida             Boolean           @default(false)
 }
 
 model FeriasPendente {

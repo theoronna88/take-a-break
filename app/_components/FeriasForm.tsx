@@ -25,6 +25,7 @@ import InputMask from "react-input-mask"
 import { Input } from "./ui/input"
 import { Button } from "./ui/button"
 import { parse } from "date-fns"
+import { Checkbox } from "./ui/checkbox"
 
 const formSchema = z.object({
   funcionarioId: z.string().transform((v) => Number(v)),
@@ -37,6 +38,8 @@ const formSchema = z.object({
     return isValid(parsedDate) ? parsedDate : null
   }),
   periodoAquisitivoId: z.string().transform((v) => Number(v)),
+  observacao: z.string().optional(),
+  vendida: z.boolean().optional(),
 })
 
 interface FeriasFormProps {
@@ -46,6 +49,8 @@ interface FeriasFormProps {
     dataInicio: Date
     dataFim: Date
     periodoAquisitivoId: number
+    observacao: string
+    vendida: boolean
   }
 }
 
@@ -218,6 +223,33 @@ const FeriasForm: React.FC<FeriasFormProps> = ({ ferias }) => {
                 >
                   {(inputProps) => <Input {...inputProps} />}
                 </InputMask>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          name="observacao"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Observação</FormLabel>
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          name="vendida"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Período Vendido?</FormLabel>
+              <FormControl>
+                <Checkbox
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

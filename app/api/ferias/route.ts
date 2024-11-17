@@ -7,7 +7,14 @@ const prisma = new PrismaClient()
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { funcionarioId, dataInicio, dataFim, periodoAquisitivoId } = body
+    const {
+      funcionarioId,
+      dataInicio,
+      dataFim,
+      periodoAquisitivoId,
+      observacao,
+      vendida,
+    } = body
 
     if (!funcionarioId || !dataInicio || !dataFim || !periodoAquisitivoId) {
       return NextResponse.json({
@@ -48,6 +55,8 @@ export async function POST(req: NextRequest) {
         dataInicio: dataInicio,
         dataFim: dataFim,
         periodoAquisitivoId: parseInt(periodoAquisitivoId),
+        observacao,
+        vendida,
       },
     })
 
