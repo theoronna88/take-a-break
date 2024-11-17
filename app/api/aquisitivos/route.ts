@@ -72,7 +72,9 @@ export async function GET(req: NextRequest) {
     where: {
       funcionarioId: parseInt(funcionarioId),
       OR: [{ status: "Aberto" }, { status: "Vencido" }, { status: "Pendente" }],
+      dataFim: { lt: new Date() },
     },
+    orderBy: { dataFim: "asc" },
   })
 
   return NextResponse.json(periodoAquisitivos)
