@@ -1,7 +1,7 @@
 import { DialogTrigger } from "@radix-ui/react-dialog"
-import { Button } from "../_components/ui/button"
-import { Dialog, DialogContent } from "../_components/ui/dialog"
-import FeriasForm from "../_components/FeriasForm"
+import { Button } from "../../_components/ui/button"
+import { Dialog, DialogContent } from "../../_components/ui/dialog"
+import FeriasForm from "../../_components/FeriasForm"
 
 const FeriasPage = () => {
   return (

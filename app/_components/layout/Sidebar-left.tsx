@@ -8,17 +8,17 @@ const data = {
   navMain: [
     {
       title: "Home",
-      url: "/",
+      url: "/logged",
       icon: Home,
     },
     {
       title: "Funcionários",
-      url: "/funcionarios",
+      url: "/logged/funcionario",
       icon: Users,
     },
     {
       title: "Férias",
-      url: "/ferias",
+      url: "/logged/ferias",
       icon: Users,
     },
   ],

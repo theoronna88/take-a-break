@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import {
   Card,
@@ -8,8 +10,12 @@ import {
 import { Input } from "../_components/ui/input"
 import { Label } from "../_components/ui/label"
 import { Button } from "../_components/ui/button"
+import { signIn } from "next-auth/react"
 
 const Login = () => {
+  const handleLoginWithGoogleClick = async () => {
+    await signIn("google", { callbackUrl: "/logged" })
+  }
   return (
     <div className="flex h-screen w-full items-center justify-center px-4">
       <Card className="mx-auto max-w-sm">
@@ -37,7 +43,12 @@ const Login = () => {
             <Button type="submit" className="w-full">
               Entrar
             </Button>
-            <Button type="button" variant="outline" className="w-full">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={handleLoginWithGoogleClick}
+            >
               Login com Google
             </Button>
           </div>

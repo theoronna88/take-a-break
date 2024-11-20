@@ -1,38 +1,38 @@
-"use client";
-import { Suspense, useEffect, useState } from "react";
-import FuncionarioForm from "../_components/FuncionarioForm";
-import { Button } from "../_components/ui/button";
+"use client"
+import { Suspense, useEffect, useState } from "react"
+import FuncionarioForm from "../../_components/FuncionarioForm"
+import { Button } from "../../_components/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTrigger,
-} from "../_components/ui/dialog";
-import FuncionariosTable from "../_components/FuncionarioTable";
+} from "../../_components/ui/dialog"
+import FuncionariosTable from "../../_components/FuncionarioTable"
 
 interface Funcionario {
-  id: number;
-  name: string;
-  cpf: string;
-  dataAdmissao: Date;
+  id: number
+  name: string
+  cpf: string
+  dataAdmissao: Date
 }
 const FuncionarioPage = () => {
-  const [funcionarios, setFuncionarios] = useState<Funcionario[]>([]);
-  const [carregados, setCarregados] = useState(false);
+  const [funcionarios, setFuncionarios] = useState<Funcionario[]>([])
+  const [carregados, setCarregados] = useState(false)
 
   const fetchFuncionarios = async () => {
-    const response = await fetch("api/funcionarios");
-    const data = await response.json();
-    setFuncionarios(data);
-  };
+    const response = await fetch("api/funcionarios")
+    const data = await response.json()
+    setFuncionarios(data)
+  }
 
   useEffect(() => {
     if (!carregados) {
-      setCarregados(true);
-      fetchFuncionarios();
+      setCarregados(true)
+      fetchFuncionarios()
     }
-    console.log(funcionarios);
-  }, [funcionarios]);
+    console.log(funcionarios)
+  }, [funcionarios])
 
   return (
     <div>
@@ -55,13 +55,13 @@ const FuncionarioPage = () => {
         </Suspense>
       </div>
     </div>
-  );
-};
+  )
+}
 
 const FuncionariosPageWrapper = () => (
   <Suspense fallback={<div>Carregando...</div>}>
     <FuncionarioPage />
   </Suspense>
-);
+)
 
-export default FuncionariosPageWrapper;
+export default FuncionariosPageWrapper

@@ -1,15 +1,15 @@
-import EmpresaForm from "./_components/EmpresaForm"
+import Login from "./login/page"
 
-const Cadastro = () => {
+const Home = () => {
   return (
     <div>
-      <h1>Home</h1>
+      <h1>Entrar</h1>
 
       <div>
-        <EmpresaForm />
+        <Login />
       </div>
     </div>
   )
 }
 
-export default Cadastro
+export default Home
